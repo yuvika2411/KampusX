@@ -85,6 +85,8 @@ public class EmailOtpService {
     }
 
     public String generateOtp(String email, OtpPurpose purpose) {
+        
+        long startNanos = System.nanoTime();
 
         String normalizedEmail = normalizeEmail(email);
 
@@ -120,9 +122,21 @@ public class EmailOtpService {
         emailOtp.setUsed(false);
         emailOtp.setAttempts(0);
 
+        long beforeEmailNanos = System.nanoTime();
         emailService.sendOtpEmail(normalizedEmail, otp);
+
+        long beforeSaveNanos = System.nanoTime();
         emailOtpRepository.save(emailOtp);
+        long afterSaveNanos = System.nanoTime();
+
         recordOtpRequest(normalizedEmail, purpose);
+
+        long beforeEmailMs = (beforeEmailNanos - startNanos) / 1_000_000;
+        long saveMs = (afterSaveNanos - beforeSaveNanos) / 1_000_000;
+        long totalMs = (System.nanoTime() - startNanos) / 1_000_000;
+
+        System.out.println("OTP generation timing: before email=" + beforeEmailMs
+                + " ms, DB save=" + saveMs + " ms, total=" + totalMs + " ms");
 
         return otp;
     }
