@@ -50,6 +50,7 @@ public class EmailService {
         );
 
         try {
+            long startNanos = System.nanoTime();
             restClient.post()
                     .uri("/smtp/email")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -57,7 +58,7 @@ public class EmailService {
                     .retrieve()
                     .toBodilessEntity();
 
-            System.out.println("Brevo OTP request accepted for: " + email);
+            System.out.println("Brevo OTP request accepted in " + elapsedMs + " ms");
 
         } catch (RestClientResponseException e) {
             // Brevo responded with an error (400, 401, 403, etc.)
