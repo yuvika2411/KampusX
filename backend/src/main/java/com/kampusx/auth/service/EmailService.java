@@ -51,6 +51,7 @@ public class EmailService {
 
         try {
             long startNanos = System.nanoTime();
+
             restClient.post()
                     .uri("/smtp/email")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -58,6 +59,7 @@ public class EmailService {
                     .retrieve()
                     .toBodilessEntity();
 
+            long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000;
             System.out.println("Brevo OTP request accepted in " + elapsedMs + " ms");
 
         } catch (RestClientResponseException e) {
